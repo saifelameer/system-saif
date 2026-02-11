@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saif OS | نظام سيف</title>
+    <link href="index_files/css2.css" rel="stylesheet">
+    <link rel="stylesheet" href="index_files/all.min.css">
+    
+    <style>
+        :root {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-cyan: #22d3ee;
+            --accent-green: #34d399;
+            --accent-red: #f43f5e;
+            --accent-purple: #a855f7;
+            --accent-gold: #facc15;
+            --accent-gray: #64748b;
+            --glass-border: 1px solid rgba(255, 255, 255, 0.05);
+            --radius: 20px;
+        }
+
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; outline: none; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; background-color: var(--bg-body); color: var(--text-primary); min-height: 100vh; padding-bottom: 100px; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+
+        header { text-align: center; margin: 40px 0; }
+        .wisdom-badge {
+            background: rgba(34, 211, 238, 0.08); color: var(--accent-cyan);
+            padding: 6px 16px; border-radius: 50px; font-size: 0.85rem; font-weight: 600;
+            display: inline-block; margin-bottom: 15px; border: 1px solid rgba(34, 211, 238, 0.1);
+        }
+        h1 { font-size: 2.5rem; margin: 0; font-weight: 800; color: white; letter-spacing: -1px; }
+        .clock-sub { margin-top: 8px; color: var(--text-secondary); font-size: 1rem; }
+
+        /* Cards */
+        .card { 
+            background-color: var(--bg-card); border-radius: var(--radius); border: var(--glass-border); 
+            padding: 24px; margin-bottom: 24px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .card-title { font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; gap: 10px; color: var(--accent-cyan); }
+
+        /* Schedule */
+        .schedule-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; }
+        .class-card {
+            background: rgba(255,255,255,0.02); border-right: 4px solid var(--accent-cyan);
+            border-radius: 16px; padding: 18px; position: relative; transition: 0.3s;
+        }
+        .class-card.present { border-right-color: var(--accent-green); background: rgba(52, 211, 153, 0.05); }
+        .class-card.absent { border-right-color: var(--accent-red); background: rgba(244, 63, 94, 0.05); }
+        .class-card.cancelled { border-right-color: var(--accent-gray); background: rgba(100, 116, 139, 0.1); opacity: 0.7; }
+        
+        [contenteditable="true"] { cursor: text; transition: 0.2s; border-bottom: 1px solid transparent; }
+        [contenteditable="true"]:hover { border-bottom: 1px dashed rgba(34, 211, 238, 0.5); }
+        [contenteditable="true"]:focus { border-bottom: 1px solid var(--accent-cyan); color: white; }
+
+        .class-time { background: var(--accent-cyan); color: #0f172a; padding: 4px 10px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; display: inline-block; margin-bottom: 8px; }
+        .class-name { font-size: 1.3rem; font-weight: 700; margin-bottom: 5px; color: white; }
+        .class-meta { color: var(--text-secondary); font-size: 0.9rem; display: flex; flex-direction: column; gap: 3px; }
+
+        .delete-class-btn { position: absolute; top: 15px; left: 15px; color: var(--accent-red); cursor: pointer; font-size: 0.9rem; opacity: 0.5; transition: 0.2s; }
+        .delete-class-btn:hover { opacity: 1; transform: scale(1.1); }
+
+        .status-actions { display: flex; gap: 5px; margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 10px; }
+        .st-btn { flex: 1; background: transparent; border: 1px solid var(--glass-border); color: var(--text-secondary); padding: 6px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; transition: 0.2s; font-weight: bold; }
+        .st-btn:hover { background: rgba(255,255,255,0.05); }
+        .st-btn.active.present { background: var(--accent-green); color: #000; border-color: var(--accent-green); }
+        .st-btn.active.absent { background: var(--accent-red); color: #fff; border-color: var(--accent-red); }
+        .st-btn.active.cancelled { background: var(--accent-gray); color: #fff; border-color: var(--accent-gray); }
+        
+        .add-class-btn { cursor: pointer; background: rgba(34, 211, 238, 0.1); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--accent-cyan); transition: 0.2s; font-size: 1.2rem; font-weight: bold; }
+        
+        /* Day Selector */
+        #day-selector {
+            background: rgba(255,255,255,0.1); border: 1px solid var(--glass-border); color: white;
+            padding: 5px 15px; border-radius: 20px; font-family: 'Cairo'; cursor: pointer; outline: none;
+        }
+        #day-selector option { background: var(--bg-card); color: white; }
+
+        /* Trackers */
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .prayer-row { display: flex; gap: 5px; margin-top: 15px; flex-wrap: wrap; }
+        .prayer-btn { flex: 1; background: rgba(0,0,0,0.3); border: 1px solid #334155; color: var(--text-secondary); padding: 12px 0; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.85rem; transition: 0.2s; min-width: 45px; }
+        .prayer-btn.done { background: rgba(52, 211, 153, 0.15); border-color: var(--accent-green); color: var(--accent-green); }
+        .stat-box { text-align: center; padding: 15px; }
+        .stat-val { font-size: 1.8rem; font-weight: 800; color: white; margin: 10px 0; }
+        .btn-action { background: var(--accent-cyan); color: #0f172a; border: none; padding: 10px; border-radius: 10px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.9rem; margin-top: 10px; }
+        .btn-red { background: rgba(244, 63, 94, 0.15); color: var(--accent-red); border: 1px solid var(--accent-red); }
+        .btn-purple { background: rgba(168, 85, 247, 0.15); color: var(--accent-purple); border: 1px solid var(--accent-purple); }
+
+        /* Education */
+        .edu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; } /* Changed to 3 columns since Python is gone */
+        @media(min-width: 600px) { .edu-grid { grid-template-columns: repeat(3, 1fr); } }
+        .edu-btn { background: rgba(255,255,255,0.03); padding: 15px; border-radius: 12px; color: var(--text-primary); text-decoration: none; text-align: center; border: 1px solid transparent; transition: 0.2s; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .edu-btn:hover { border-color: var(--accent-cyan); background: rgba(34, 211, 238, 0.05); }
+        .edu-btn i { font-size: 1.6rem; color: var(--accent-cyan); }
+
+        /* Stats Tab Styles */
+        .stats-item { background: rgba(255,255,255,0.03); padding: 15px; border-radius: 12px; margin-bottom: 12px; }
+        .stats-header { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: bold; }
+        .progress-bg { background: rgba(255,255,255,0.1); height: 8px; border-radius: 4px; overflow: hidden; margin: 8px 0; }
+        .progress-fill { height: 100%; background: var(--accent-green); transition: width 0.5s; }
+        .stats-detail { font-size: 0.8rem; color: var(--text-secondary); display: flex; gap: 15px; }
+
+        /* Others */
+        .todo-item { background: rgba(255,255,255,0.03); padding: 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; border-right: 3px solid var(--accent-gold); margin-bottom: 8px; }
+        .todo-del { color: var(--accent-red); cursor: pointer; }
+        .todo-input-group { display: flex; gap: 10px; margin-bottom: 15px; }
+        input, textarea { width: 100%; background: #0f172a; border: 1px solid #334155; padding: 12px; border-radius: 8px; color: white; font-size: 0.9rem; }
+        .archive-card-item { background: rgba(255,255,255,0.03); padding: 15px; border-radius: 12px; margin-bottom: 10px; border-right: 4px solid var(--text-secondary); position: relative; }
+        .del-archive { position: absolute; left: 15px; top: 15px; color: var(--accent-red); cursor: pointer; }
+
+        /* Nav */
+        .bottom-nav { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 400px; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); padding: 10px; border-radius: 30px; display: flex; justify-content: space-around; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 999; }
+        .nav-btn { background: none; border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer; padding: 10px 20px; border-radius: 20px; transition: 0.2s; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .nav-btn span { font-size: 0.6rem; font-weight: 700; }
+        .nav-btn.active { color: var(--accent-cyan); background: rgba(34, 211, 238, 0.1); transform: translateY(-3px); }
+
+        .view-section { display: none; animation: fadeIn 0.4s ease; }
+        .view-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <header>
+            <div id="wisdom-display" class="wisdom-badge"><i class="fa-solid fa-lightbulb"></i> لا تحفظ دون فهم.</div>
+            <h1>Welcome Saif</h1>
+            <div class="clock-sub"><span id="clock">١٠:٣٦ ص</span> • <span id="date">الأربعاء، ١١ فبراير</span></div>
+        </header>
+
+        <div id="view-home" class="view-section active">
+            
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fa-regular fa-calendar-check"></i> 
+                        <select id="day-selector" onchange="renderSchedule()">
+                            <option value="Saturday">السبت</option>
+                            <option value="Sunday">الأحد</option>
+                            <option value="Monday">الاثنين</option>
+                            <option value="Tuesday">الثلاثاء</option>
+                            <option value="Wednesday">الأربعاء</option>
+                            <option value="Thursday" selected="selected">الخميس</option>
+                            <option value="Friday">الجمعة</option>
+                        </select>
+                    </div>
+                    <div class="add-class-btn" onclick="addNewLecture()" title="إضافة محاضرة">+</div>
+                </div>
+                <div id="schedule-container" class="schedule-grid">
+                    <div class="class-card ">
+                        <i class="fa-solid fa-trash delete-class-btn" onclick="deleteLecture(7)" title="حذف"></i>
+                        <div class="class-time" contenteditable="true" onblur="updateSch(7, 'time', this.innerText)">08:00</div>
+                        <div class="class-name" contenteditable="true" onblur="updateSch(7, 'name', this.innerText)">قرآن كريم</div>
+                        <div class="class-meta">
+                            <span><i class="fa-solid fa-user-tie"></i> <span contenteditable="true" onblur="updateSch(7, 'prof', this.innerText)">د. عبداللاه السيد</span></span>
+                            <span><i class="fa-solid fa-location-dot"></i> <span contenteditable="true" onblur="updateSch(7, 'loc', this.innerText)">مدرج 10</span></span>
+                        </div>
+                        <div class="status-actions">
+                            <button class="st-btn present " onclick="setAttendance(9, 'present')">حاضر</button>
+                            <button class="st-btn absent " onclick="setAttendance(9, 'absent')">غائب</button>
+                            <button class="st-btn cancelled " onclick="setAttendance(9, 'cancelled')">ملغاة</button>
+                        </div>
+                    </div>
+                    <div class="class-card ">
+                        <i class="fa-solid fa-trash delete-class-btn" onclick="deleteLecture(15)" title="حذف"></i>
+                        <div class="class-time" contenteditable="true" onblur="updateSch(15, 'time', this.innerText)">10:00</div>
+                        <div class="class-name" contenteditable="true" onblur="updateSch(15, 'name', this.innerText)">فقه حنفي</div>
+                        <div class="class-meta">
+                            <span><i class="fa-solid fa-user-tie"></i> <span contenteditable="true" onblur="updateSch(15, 'prof', this.innerText)"><span>د. عبداللاه السيد</span></span></span>
+                            <span><i class="fa-solid fa-location-dot"></i> <span contenteditable="true" onblur="updateSch(15, 'loc', this.innerText)"><span>مدرج&nbsp; 6&nbsp;</span></span></span>
+                        </div>
+                        <div class="status-actions">
+                            <button class="st-btn present " onclick="setAttendance(1770798825153, 'present')">حاضر</button>
+                            <button class="st-btn absent " onclick="setAttendance(1770798825153, 'absent')">غائب</button>
+                            <button class="st-btn cancelled " onclick="setAttendance(1770798825153, 'cancelled')">ملغاة</button>
+                        </div>
+                    </div></div>
+            </div>
+
+            <div class="grid-4">
+                <div class="card stat-box">
+                    <div class="card-title" style="justify-content:center;"><i class="fa-solid fa-mosque"></i> الصلاة</div>
+                    <div class="prayer-row">
+                        <button class="prayer-btn" id="btn-fajr" onclick="togglePrayer('fajr')">فجر</button>
+                        <button class="prayer-btn" id="btn-dhuhr" onclick="togglePrayer('dhuhr')">ظهر</button>
+                        <button class="prayer-btn" id="btn-asr" onclick="togglePrayer('asr')">عصر</button>
+                        <button class="prayer-btn" id="btn-maghrib" onclick="togglePrayer('maghrib')">مغرب</button>
+                        <button class="prayer-btn" id="btn-isha" onclick="togglePrayer('isha')">عشاء</button>
+                    </div>
+                </div>
+                <div class="card stat-box">
+                    <div class="card-title" style="justify-content:center; margin-bottom:5px;"><i class="fa-solid fa-glass-water"></i> Water</div>
+                    <div class="stat-val"><span id="water-val">0.00</span><span style="font-size:1rem; color:var(--text-secondary);"> L</span></div>
+                    <button class="btn-action" onclick="addWater()">+ 250 ML</button>
+                </div>
+                <div class="card stat-box">
+                    <div class="card-title" style="justify-content:center; margin-bottom:5px;"><i class="fa-solid fa-lungs"></i> Smoke</div>
+                    <div id="smoke-timer" style="font-size:1.1rem; font-weight:800; color:white; margin:15px 0;">0d 0h</div>
+                    <button class="btn-action btn-red" onclick="resetTimer('smoke')">Relapse</button>
+                </div>
+                <div class="card stat-box" style="border-color:rgba(168, 85, 247, 0.3);">
+                    <div class="card-title" style="justify-content:center; margin-bottom:5px; color:var(--accent-purple);"><i class="fa-solid fa-shield-halved"></i> Recovery</div>
+                    <div id="fap-timer" style="font-size:1.1rem; font-weight:800; color:white; margin:15px 0;">0d 0h</div>
+                    <button class="btn-action btn-purple" onclick="resetTimer('fap')">Reset</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><div class="card-title"><i class="fa-solid fa-list-check"></i> تذكر أن تفعل (To-Do)</div></div>
+                <div class="todo-input-group">
+                    <input type="text" id="todo-input" placeholder="اكتب مهمة سريعة...">
+                    <button class="btn-action" style="width:auto; margin:0;" onclick="addTodo()">إضافة</button>
+                </div>
+                <div id="todo-list" class="todo-list"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><div class="card-title"><i class="fa-solid fa-graduation-cap"></i> الأرشيف التعليمي</div></div>
+                <div class="edu-grid">
+                    <a href="https://www.youtube.com/results?search_query=cs50+arabic" target="_blank" class="edu-btn"><i class="fa-solid fa-code"></i><span>CS50</span></a>
+                    <a href="https://www.youtube.com/results?search_query=cyber+security+roadmap+arabic" target="_blank" class="edu-btn"><i class="fa-solid fa-user-secret"></i><span>Hack</span></a>
+                    <a href="https://www.youtube.com/c/ZAmericanEnglish" target="_blank" class="edu-btn"><i class="fa-solid fa-language"></i><span>English</span></a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><div class="card-title"><i class="fa-solid fa-brain"></i> تفريغ الدماغ</div></div>
+                <textarea id="daily-note" placeholder="فرغ ذهنك هنا..."></textarea>
+                <button class="btn-action" style="background:var(--accent-green); color:#064e3b;" onclick="archiveDay()">
+                    <i class="fa-solid fa-check-double"></i> إنهاء اليوم وحفظ الأرشيف
+                </button>
+            </div>
+        </div>
+
+        <div id="view-stats" class="view-section">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><i class="fa-solid fa-chart-pie"></i> إحصائيات الحضور والغياب</div>
+                </div>
+                <div id="stats-container" style="text-align:center; color:var(--text-secondary);"><div style="padding:20px;">لا توجد بيانات حضور مسجلة بعد.</div></div>
+            </div>
+        </div>
+
+        <div id="view-archive" class="view-section">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> السجل التاريخي</div>
+                    <button class="btn-action btn-red" style="width:auto; font-size:0.8rem; margin:0;" onclick="clearHistory()">حذف الكل</button>
+                </div>
+                <div id="history-container"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-btn active" onclick="switchView('home', this)"><i class="fa-solid fa-house"></i><span>يومي</span></button>
+        <button class="nav-btn" onclick="switchView('stats', this)"><i class="fa-solid fa-chart-bar"></i><span>إحصائيات</span></button>
+        <button class="nav-btn" onclick="switchView('archive', this)"><i class="fa-solid fa-box-archive"></i><span>أرشيفي</span></button>
+    </nav>
+
+    <script>
+        // --- DATA ---
+        const quotes = ["العلم لا يُنال براحة الجسم.", "إنما العلم بالتعلم.", "لا تحفظ دون فهم.", "قليل دائم خير من كثير منقطع."];
+        const daysMap = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        
+        const defaultSchedule = [
+            { id: 1, day: "Saturday", name: "أصول فقه", time: "08:00", loc: "مدرج 10", prof: "د. عبدالرحمن" },
+            { id: 2, day: "Saturday", name: "فقه حنفي", time: "09:00", loc: "مدرج 6", prof: "د. صلاح" },
+            { id: 3, day: "Saturday", name: "توحيد", time: "10:00", loc: "مدرج 10", prof: "د. ربيع" },
+            { id: 4, day: "Sunday", name: "أصول فقه (حنفي)", time: "08:00", loc: "مدرج 10", prof: "د. حامد" },
+            { id: 5, day: "Monday", name: "أصول فقه (حنفي)", time: "08:00", loc: "مدرج 7", prof: "د. حامد" },
+            { id: 6, day: "Monday", name: "فقه مالكي", time: "10:00", loc: "مدرج 10", prof: "د. عمر" },
+            { id: 7, day: "Tuesday", name: "فقه مالكي", time: "08:00", loc: "مدرج 1", prof: "د. عمر" },
+            { id: 8, day: "Wednesday", name: "أصول فقه", time: "08:00", loc: "مدرج 2", prof: "د. عبدالرحمن" },
+            { id: 9, day: "Thursday", name: "قرآن كريم", time: "08:00", loc: "مدرج 10", prof: "د. عبدالله" }
+        ];
+
+        let scheduleData = JSON.parse(localStorage.getItem('saif_schedule_v3')) || defaultSchedule;
+        let attendanceData = JSON.parse(localStorage.getItem('saif_attendance')) || {}; 
+        let attendanceHistory = JSON.parse(localStorage.getItem('saif_attendance_history')) || [];
+
+        window.onload = () => {
+            // Set current day in selector
+            const today = daysMap[new Date().getDay()];
+            document.getElementById('day-selector').value = today;
+
+            updateClock(); setInterval(updateClock, 1000);
+            renderWisdom(); renderSchedule(); loadTrackers(); renderTodos(); renderHistory(); renderStatsPage();
+        };
+
+        // --- CORE ---
+        function renderWisdom() { document.getElementById('wisdom-display').innerHTML = `<i class="fa-solid fa-lightbulb"></i> ${quotes[Math.floor(Math.random() * quotes.length)]}`; }
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'});
+            document.getElementById('date').innerText = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+        }
+
+        // --- SCHEDULE ---
+        function renderSchedule() {
+            const selectedDay = document.getElementById('day-selector').value;
+            const container = document.getElementById('schedule-container');
+            const classes = scheduleData.filter(c => c.day === selectedDay);
+            
+            container.innerHTML = "";
+            if(classes.length === 0) {
+                container.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-secondary); padding:20px;">لا توجد محاضرات في هذا اليوم</div>`;
+            } else {
+                classes.forEach(c => {
+                    const idx = scheduleData.findIndex(item => item.id === c.id);
+                    const status = attendanceData[c.id] || '';
+                    
+                    container.innerHTML += `
+                    <div class="class-card ${status}">
+                        <i class="fa-solid fa-trash delete-class-btn" onclick="deleteLecture(${idx})" title="حذف"></i>
+                        <div class="class-time" contenteditable="true" onblur="updateSch(${idx}, 'time', this.innerText)">${c.time}</div>
+                        <div class="class-name" contenteditable="true" onblur="updateSch(${idx}, 'name', this.innerText)">${c.name}</div>
+                        <div class="class-meta">
+                            <span><i class="fa-solid fa-user-tie"></i> <span contenteditable="true" onblur="updateSch(${idx}, 'prof', this.innerText)">${c.prof}</span></span>
+                            <span><i class="fa-solid fa-location-dot"></i> <span contenteditable="true" onblur="updateSch(${idx}, 'loc', this.innerText)">${c.loc}</span></span>
+                        </div>
+                        <div class="status-actions">
+                            <button class="st-btn present ${status==='present'?'active':''}" onclick="setAttendance(${c.id}, 'present')">حاضر</button>
+                            <button class="st-btn absent ${status==='absent'?'active':''}" onclick="setAttendance(${c.id}, 'absent')">غائب</button>
+                            <button class="st-btn cancelled ${status==='cancelled'?'active':''}" onclick="setAttendance(${c.id}, 'cancelled')">ملغاة</button>
+                        </div>
+                    </div>`;
+                });
+            }
+        }
+
+        function updateSch(idx, key, val) {
+            scheduleData[idx][key] = val;
+            localStorage.setItem('saif_schedule_v3', JSON.stringify(scheduleData));
+        }
+        function addNewLecture() {
+            const selectedDay = document.getElementById('day-selector').value;
+            scheduleData.push({ id: Date.now(), day: selectedDay, name: "مادة جديدة", time: "00:00", loc: "مكان", prof: "دكتور" });
+            localStorage.setItem('saif_schedule_v3', JSON.stringify(scheduleData));
+            renderSchedule();
+        }
+        function deleteLecture(idx) {
+            if(confirm("حذف المحاضرة؟")) {
+                scheduleData.splice(idx, 1);
+                localStorage.setItem('saif_schedule_v3', JSON.stringify(scheduleData));
+                renderSchedule();
+            }
+        }
+        function setAttendance(id, status) {
+            if (attendanceData[id] === status) delete attendanceData[id]; else attendanceData[id] = status;
+            localStorage.setItem('saif_attendance', JSON.stringify(attendanceData));
+            renderSchedule();
+        }
+
+        // --- TRACKERS ---
+        function togglePrayer(p) {
+            const st = JSON.parse(localStorage.getItem('saif_prayers')) || {};
+            st[p] = !st[p]; localStorage.setItem('saif_prayers', JSON.stringify(st)); loadTrackers();
+        }
+        function addWater() { let cur = parseInt(localStorage.getItem('saif_water')) || 0; localStorage.setItem('saif_water', cur + 250); loadTrackers(); }
+        function resetTimer(type) { if(confirm("Reset?")) { localStorage.setItem(`saif_${type}_s`, Date.now()); loadTrackers(); } }
+        
+        function loadTrackers() {
+            const st = JSON.parse(localStorage.getItem('saif_prayers')) || {};
+            ['fajr','dhuhr','asr','maghrib','isha'].forEach(p => { const b = document.getElementById(`btn-${p}`); if(st[p]) b.classList.add('done'); else b.classList.remove('done'); });
+            document.getElementById('water-val').innerText = ((parseInt(localStorage.getItem('saif_water')) || 0)/1000).toFixed(2);
+            updateT('smoke'); updateT('fap');
+        }
+        function updateT(t) {
+            let s = localStorage.getItem(`saif_${t}_s`); if(!s) { s = Date.now(); localStorage.setItem(`saif_${t}_s`, s); }
+            const d = Math.floor((Date.now() - parseInt(s)) / (1000*60*60*24));
+            const h = Math.floor(((Date.now() - parseInt(s)) % (1000*60*60*24)) / (1000*60*60));
+            document.getElementById(`${t}-timer`).innerText = `${d}d ${h}h`;
+        }
+
+        // --- TO-DO ---
+        function renderTodos() {
+            const t = JSON.parse(localStorage.getItem('saif_todos')) || [];
+            document.getElementById('todo-list').innerHTML = t.map((it, i) => `
+                <div class="todo-item"><span>${it}</span><i class="fa-solid fa-trash todo-del" onclick="delT(${i})"></i></div>`).join('');
+        }
+        function addTodo() {
+            const v = document.getElementById('todo-input').value; if(!v) return;
+            const t = JSON.parse(localStorage.getItem('saif_todos')) || []; t.push(v);
+            localStorage.setItem('saif_todos', JSON.stringify(t)); document.getElementById('todo-input').value = ""; renderTodos();
+        }
+        function delT(i) { const t = JSON.parse(localStorage.getItem('saif_todos')); t.splice(i,1); localStorage.setItem('saif_todos', JSON.stringify(t)); renderTodos(); }
+
+        // --- ARCHIVE & STATS ---
+        function archiveDay() {
+            if(!confirm("إنهاء اليوم وحفظ البيانات؟")) return;
+            
+            Object.keys(attendanceData).forEach(schId => {
+                const lecture = scheduleData.find(l => l.id == schId);
+                if(lecture && attendanceData[schId] !== 'cancelled') {
+                    attendanceHistory.push({ name: lecture.name, status: attendanceData[schId] });
+                }
+            });
+            localStorage.setItem('saif_attendance_history', JSON.stringify(attendanceHistory));
+
+            const entry = { date: new Date().toLocaleDateString('ar-EG'), water: document.getElementById('water-val').innerText, note: document.getElementById('daily-note').value || "-" };
+            const h = JSON.parse(localStorage.getItem('saif_history')) || []; h.unshift(entry);
+            localStorage.setItem('saif_history', JSON.stringify(h)); 
+            
+            localStorage.removeItem('saif_prayers');
+            localStorage.removeItem('saif_water');
+            localStorage.removeItem('saif_attendance');
+            attendanceData = {};
+            document.getElementById('daily-note').value = "";
+            
+            loadTrackers(); renderSchedule(); renderHistory(); renderStatsPage();
+            switchView('stats', document.querySelectorAll('.nav-btn')[1]);
+        }
+
+        function renderStatsPage() {
+            const container = document.getElementById('stats-container');
+            if(attendanceHistory.length === 0) {
+                container.innerHTML = '<div style="padding:20px;">لا توجد بيانات حضور مسجلة بعد.</div>';
+                return;
+            }
+
+            const subjectStats = {};
+            attendanceHistory.forEach(record => {
+                if(!subjectStats[record.name]) subjectStats[record.name] = { present: 0, absent: 0 };
+                if(record.status === 'present') subjectStats[record.name].present++;
+                if(record.status === 'absent') subjectStats[record.name].absent++;
+            });
+
+            container.innerHTML = "";
+            Object.keys(subjectStats).forEach(subName => {
+                const s = subjectStats[subName];
+                const total = s.present + s.absent;
+                const percent = total === 0 ? 0 : Math.round((s.present / total) * 100);
+                const barColor = percent < 75 ? 'var(--accent-red)' : 'var(--accent-green)';
+
+                container.innerHTML += `
+                    <div class="stats-item">
+                        <div class="stats-header">
+                            <span>${subName}</span>
+                            <span>${percent}%</span>
+                        </div>
+                        <div class="progress-bg"><div class="progress-fill" style="width:${percent}%; background:${barColor}"></div></div>
+                        <div class="stats-detail">
+                            <span style="color:var(--accent-green)"><i class="fa-solid fa-check"></i> حضور: ${s.present}</span>
+                            <span style="color:var(--accent-red)"><i class="fa-solid fa-xmark"></i> غياب: ${s.absent}</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderHistory() {
+            const h = JSON.parse(localStorage.getItem('saif_history')) || [];
+            document.getElementById('history-container').innerHTML = h.map((it, i) => `
+                <div class="archive-card-item"><i class="fa-solid fa-trash del-archive" onclick="delH(${i})"></i>
+                <div style="font-weight:bold;">${it.date}</div><div style="font-size:0.8rem; color:#94a3b8;">${it.water}L | Note: ${it.note}</div></div>`).join('');
+        }
+        function delH(i) { const h = JSON.parse(localStorage.getItem('saif_history')); h.splice(i,1); localStorage.setItem('saif_history', JSON.stringify(h)); renderHistory(); }
+        function clearHistory() { if(confirm("حذف كل السجل؟")) { localStorage.removeItem('saif_history'); localStorage.removeItem('saif_attendance_history'); renderHistory(); renderStatsPage(); } }
+
+        function switchView(n, b) { document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active')); document.getElementById('view-'+n).classList.add('active'); document.querySelectorAll('.nav-btn').forEach(it => it.classList.remove('active')); b.classList.add('active'); }
+    </script>
+
+</body></html>
